@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minigame Phaser</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Garante que nunca apareça rolagem dentro do container */
+            background-color: #e8f5e9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        /* =====================================================================
+           CONFIGURAÇÃO PADRÃO DO PHASER 3 (16:9 RESPONSIVO)
+           ===================================================================== */
+        const config = {
+            type: Phaser.AUTO,
+            width: 1280,
+            height: 720,
+            backgroundColor: '#dcedc8',
+            scale: {
+                mode: Phaser.Scale.FIT,
+                autoCenter: Phaser.Scale.CENTER_BOTH
+            },
+            physics: {
+                default: 'arcade',
+                arcade: {
+                    gravity: { y: 0 },
+                    debug: false
+                }
+            },
+            scene: {
+                preload: preload,
+                create: create,
+                update: update
+            }
+        };
+
+        const game = new Phaser.Game(config);
+        let jogador;
+        let teclas;
+
+        function preload() {
+            // Carregue suas imagens e sprites aqui:
+            // this.load.image('fundo', 'assets/fundo.png');
+        }
+
+        function create() {
+            this.add.text(640, 120, 'ÁREA DO JOGO PHASER (16:9)', {
+                fontSize: '42px',
+                fontFamily: 'Comic Sans MS, sans-serif',
+                fill: '#1b5e20',
+                stroke: '#ffffff',
+                strokeThickness: 6
+            }).setOrigin(0.5);
+
+            this.add.text(640, 185, 'Use as setas do teclado para mover o personagem de teste', {
+                fontSize: '24px',
+                fontFamily: 'Segoe UI, sans-serif',
+                fill: '#2e3d33'
+            }).setOrigin(0.5);
+
+            jogador = this.add.rectangle(640, 400, 64, 64, 0xe65100);
+            this.physics.add.existing(jogador);
+            jogador.body.setCollideWorldBounds(true);
+
+            teclas = this.input.keyboard.createCursorKeys();
+        }
+
+        function update() {
+            const velocidade = 320;
+            jogador.body.setVelocity(0);
+
+            if (teclas.left.isDown)  jogador.body.setVelocityX(-velocidade);
+            if (teclas.right.isDown) jogador.body.setVelocityX(velocidade);
+            if (teclas.up.isDown)    jogador.body.setVelocityY(-velocidade);
+            if (teclas.down.isDown)  jogador.body.setVelocityY(velocidade);
+        }
+    </script>
+</body>
+</html>

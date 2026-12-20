@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórias em Jogo 2 — Encantos e Mistérios da Amazônia</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f3f7f4;
+            color: #1b2a21;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-width: 280px;
+            background-color: #ffffff;
+            border-right: 4px solid #000000;
+            padding: 22px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            z-index: 20;
+            transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease, opacity 0.25s ease;
+            overflow-y: auto;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            width: 0;
+            min-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            border-right: none;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .btn-toggle-sidebar {
+            position: fixed;
+            top: 14px;
+            left: 262px;
+            z-index: 35;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            color: #000000;
+            border: 3px solid #000000;
+            border-radius: 50%;
+            box-shadow: 2px 2px 0px #000000;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: left 0.3s ease, background-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .btn-toggle-sidebar:hover {
+            background-color: #ffd54f;
+            transform: scale(1.08);
+        }
+
+        body.sidebar-collapsed .btn-toggle-sidebar {
+            left: 12px;
+        }
+
+        .project-info {
+            border-bottom: 3px solid #000000;
+            padding-bottom: 14px;
+        }
+
+        .project-info h1 {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            font-size: 1.25rem;
+            color: #2e7d32;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .project-info .authors {
+            font-size: 0.88rem;
+            color: #4f6356;
+            line-height: 1.4;
+        }
+
+        .project-info .authors strong {
+            color: #1b2a21;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 14px;
+            background-color: #e8f1eb;
+            color: #1b2a21;
+            border: 3px solid #000000;
+            box-shadow: 4px 4px 0px #000000;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .menu-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #000000;
+            background-color: #d6e8dc;
+        }
+
+        .menu-btn.active {
+            background-color: #ffd54f;
+            color: #000000;
+        }
+
+        .menu-btn.home-btn {
+            background-color: #e65100;
+            color: #ffffff;
+        }
+
+        .menu-btn.home-btn:hover {
+            background-color: #ff6d00;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 2px dashed rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo-projeto {
+            width: 100%;
+            max-width: 185px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .sidebar-logo-ifpa {
+            height: 68px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .stage-area {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: radial-gradient(circle at center, #ffffff 0%, #e4efe8 100%);
+            transition: padding 0.3s ease;
+        }
+
+        .stage-container {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: min(100%, calc((100vh - 48px) * 16 / 9));
+            max-width: 1180px;
+            border: 6px solid #000000;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #000000;
+            box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.2);
+            transition: width 0.3s ease, max-width 0.3s ease;
+        }
+
+        body.sidebar-collapsed .stage-area {
+            padding: 16px;
+        }
+
+        body.sidebar-collapsed .stage-container {
+            width: min(100%, calc((100vh - 32px) * 16 / 9));
+            max-width: 1680px;
+        }
+
+        .comic-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 1;
+        }
+
+        .comic-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        .cover-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cover-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.65) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 6%;
+            z-index: 4;
+        }
+
+        .btn-start-hq {
+            background-color: #ffd54f;
+            color: #000000;
+            border: 4px solid #000000;
+            padding: clamp(10px, 1.6vw, 16px) clamp(24px, 3.5vw, 42px);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            font-weight: 900;
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px #000000;
+            transition: all 0.15s ease;
+        }
+
+        .btn-start-hq:hover {
+            background-color: #ffffff;
+            transform: translate(-3px, -3px);
+            box-shadow: 9px 9px 0px #000000;
+        }
+
+        .btn-start-hq:active {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .image-wrapper {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comic-img {
+            width: 115%;
+            height: 115%;
+            object-fit: cover;
+            position: absolute;
+            left: -7.5%;
+            top: -7.5%;
+        }
+
+        .active .comic-img {
+            animation: continuousPan 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes continuousPan {
+            0%   { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.1) translate(-3%, -2%); }
+        }
+
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .narrative-box {
+            position: absolute;
+            bottom: 5%;
+            left: 5%;
+            width: 58%;
+            max-height: 45%;
+            display: flex;
+            flex-direction: column;
+            background-color: #fffde7;
+            color: #111111;
+            border: 4px solid #000000;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+            font-weight: bold;
+            line-height: 1.5;
+            box-shadow: 8px 8px 0px #000000;
+            transform: translateY(20px) skew(-2deg);
+            z-index: 4;
+            overflow: visible;
+            opacity: 0;
+        }
+
+        .active .narrative-box {
+            animation: introduceText 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.35s forwards;
+        }
+
+        @keyframes introduceText {
+            0%   { opacity: 0; transform: translateY(20px) skew(-2deg); }
+            100% { opacity: 1; transform: translateY(0) skew(-2deg); }
+        }
+
+        .tag-contexto {
+            position: absolute;
+            top: clamp(-20px, -2vw, -16px);
+            left: 15px;
+            background-color: #e64a19;
+            color: #ffffff;
+            border: 3px solid #000000;
+            padding: clamp(2px, 0.5vw, 4px) clamp(8px, 1.5vw, 15px);
+            font-size: clamp(0.6rem, 1.1vw, 0.9rem);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transform: skew(4deg);
+            box-shadow: 4px 4px 0px #000000;
+            z-index: 10;
+        }
+
+        .text-scroll {
+            overflow-y: auto;
+            padding: clamp(10px, 2vw, 18px) clamp(12px, 2.5vw, 22px);
+        }
+
+        .narrative-text {
+            font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+            margin: 0;
+        }
+
+        .nav-controls {
+            position: absolute;
+            bottom: 5%;
+            right: 5%;
+            z-index: 6;
+            display: none;
+            gap: 12px;
+        }
+
+        .nav-controls.visible {
+            display: flex;
+        }
+
+        .nav-btn {
+            background-color: #ffeb3b;
+            color: #000000;
+            border: 3px solid #000000;
+            padding: 10px 18px;
+            font-family: 'Comic Sans MS', sans-serif;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000000;
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 7px 7px 0px #000000;
+            background-color: #ffffff;
+        }
+
+        .game-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            overflow: hidden;
+            background-color: #000000;
+            display: none;
+            z-index: 15;
+        }
+
+        .game-frame.active {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                border-right: none;
+                border-bottom: 4px solid #000000;
+                padding: 16px;
+                gap: 14px;
+            }
+            body.sidebar-collapsed .sidebar {
+                height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+                border-bottom: none;
+            }
+            .btn-toggle-sidebar {
+                left: auto;
+                right: 12px;
+                top: 12px;
+            }
+            body.sidebar-collapsed .btn-toggle-sidebar {
+                left: auto;
+                right: 12px;
+            }
+            .sidebar-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .menu-btn {
+                flex: 1;
+                min-width: 130px;
+                justify-content: center;
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            .sidebar-footer {
+                flex-direction: row;
+                justify-content: center;
+                gap: 16px;
+            }
+            .sidebar-logo-projeto {
+                max-width: 140px;
+            }
+            .sidebar-logo-ifpa {
+                height: 52px;
+            }
+            .stage-area {
+                height: auto;
+                min-height: 60vh;
+                padding: 16px;
+            }
+            .stage-container {
+                width: 100%;
+            }
+            .narrative-box {
+                width: 90%;
+                left: 5%;
+                bottom: 18%;
+            }
+            .nav-controls {
+                width: 90%;
+                left: 5%;
+                right: 5%;
+                justify-content: space-between;
+                bottom: 4%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="btn-toggle-sidebar" id="btn-toggle-sidebar" title="Retrair menu">◀</button>
+
+    <!-- =======================================================================
+         BLOCO A: MENU LATERAL
+         Atualize o título do conto e os nomes dos autores.
+         ======================================================================= -->
+    <aside class="sidebar" id="sidebar">
+        <div class="project-info">
+            <!-- [EDITAR] Título do Conto -->
+            <h1>O Mistério do Boto Cor-de-Rosa</h1>
+            <!-- [EDITAR] Nomes dos Autores -->
+            <p class="authors"><strong>Autores:</strong><br>Ana Silva e João Souza</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="../../index.html" class="menu-btn home-btn">🏠 Página Home</a>
+            <button class="menu-btn active" id="btn-show-comic">📖 História em Quadrinhos</button>
+            <button class="menu-btn" id="btn-show-game">🎮 Jogar o Game</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <img src="../../Logo2-removebg-preview.png" alt="Histórias em Jogo" class="sidebar-logo-projeto">
+            <img src="../../LOGO_IFPA_PARAGOMINAS_2.png" alt="IFPA Campus Paragominas" class="sidebar-logo-ifpa">
+        </div>
+    </aside>
+
+    <!-- =======================================================================
+         BLOCO B: CONTAINER PRINCIPAL
+         Tudo é exibido nesta mesma área, mantendo a proporção 16:9 sem rolagem.
+         ======================================================================= -->
+    <main class="stage-area">
+        <div class="stage-container" id="stage-container">
+
+            <!-- INÍCIO DA HQ: IMAGEM DE CAPA + BOTÃO INICIAR -->
+            <div class="comic-panel active" id="cover-panel">
+                <!-- [EDITAR] Troque a imagem ("capa.jpg") -->
+                <img src="capa.jpg" alt="Capa da História" class="cover-img" onerror="this.style.background='#dce7df'">
+                <div class="cover-overlay">
+                    <button class="btn-start-hq" id="btn-start-hq">▶ Iniciar História</button>
+                </div>
+            </div>
+
+            <!-- CENA 1 -->
+            <div class="comic-panel">
+                <div class="image-wrapper">
+                    <!-- [EDITAR] Troque a imagem ("cena01.png") -->
+                    <img src="cena01.png" alt="Cena 1" class="comic-img" onerror="this.style.background='#c8dfd0'">
+                    <div class="vignette"></div>
+                </div>
+                <div class="narrative-box">
+                    <!-- [EDITAR] Troque o texto título da cena -->
+                    <div class="tag-contexto">Beira do Rio, Noite de Festa</div>
+                    <div class="text-scroll">
+                        <!-- [EDITAR] Troque o texto narrativo da cena -->
+                        <p class="narrative-text">
+                            Nas noites de lua cheia nas comunidades ribeirinhas da Amazônia, as luzes da festa refletem nas águas escuras do rio...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENA 2  - Para adicionar mais cenas, copie e cole este bloco -->
+            <div class="comic-panel">
+                <div class="image-wrapper">
+                    <!-- [EDITAR] Troque a imagem ("cena02.png") -->
+                    <img src="cena02.png" alt="Cena 2" class="comic-img" onerror="this.style.background='#b7d7c3'">
+                    <div class="vignette"></div>
+                </div>
+                <div class="narrative-box">
+                    <!-- [EDITAR] Troque o texto título da cena -->
+                    <div class="tag-contexto">O Visitante Misterioso</div>
+                    <div class="text-scroll">
+                        <!-- [EDITAR] Troque o texto narrativo da cena -->
+                        <p class="narrative-text">
+                            De repente, um rapaz elegante vestido de branco e usando um chapéu surge na festa. Ninguém sabe de onde ele veio, mas todos ficam encantados!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENA FINAL (O botão "Próximo" muda automaticamente para "Jogar!") -->
+            <div class="comic-panel">
+                <div class="image-wrapper">
+                    <!-- [EDITAR] Troque a imagem ("cena03.png") -->
+                    <img src="cena03.png" alt="Cena 3" class="comic-img" onerror="this.style.background='#a6cfb6'">
+                    <div class="vignette"></div>
+                </div>
+                <div class="narrative-box">
+                    <!-- [EDITAR] Troque o texto título da cena -->
+                    <div class="tag-contexto">Antes do Amanhecer</div>
+                    <div class="text-scroll">
+                        <!-- [EDITAR] Troque o texto narrativo da cena -->
+                        <p class="narrative-text">
+                            Antes que o sol nasça, ele precisa voltar para o rio sem ser descoberto. Agora é com você: ajude o personagem no desafio a seguir!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-controls" id="nav-controls">
+                <button class="nav-btn" id="prevBtn">🡐 Anterior</button>
+                <button class="nav-btn" id="nextBtn">Próximo 🡒</button>
+            </div>
+
+            <iframe
+                id="game-frame"
+                class="game-frame"
+                title="Minigame Phaser"
+                scrolling="no"
+                allowfullscreen>
+            </iframe>
+
+        </div>
+    </main>
+
+    <!-- =======================================================================
+         BLOCO C: SCRIPTS
+         Alterar apenas o nome do arquivo HTML onde está o jogo criado.
+         ======================================================================= -->
+    <script>
+        /* [EDITAR] Nome do arquivo HTML separado onde está o jogo em Phaser */
+        const ARQUIVO_JOGO = 'jogo.html';
+
+        const panels           = document.querySelectorAll('.comic-panel');
+        const navControls      = document.getElementById('nav-controls');
+        const prevBtn          = document.getElementById('prevBtn');
+        const nextBtn          = document.getElementById('nextBtn');
+        const btnStartHQ       = document.getElementById('btn-start-hq');
+        const gameFrame        = document.getElementById('game-frame');
+        const btnShowComic     = document.getElementById('btn-show-comic');
+        const btnShowGame      = document.getElementById('btn-show-game');
+        const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+
+        let currentIndex = 0;
+
+        function updatePanels() {
+            panels.forEach(panel => panel.classList.remove('active'));
+            panels[currentIndex].classList.add('active');
+
+            if (currentIndex === 0) {
+                navControls.classList.remove('visible');
+            } else {
+                navControls.classList.add('visible');
+            }
+
+            if (currentIndex === panels.length - 1) {
+                nextBtn.innerText = 'Jogar! 🎮';
+                nextBtn.style.backgroundColor = '#2e7d32';
+                nextBtn.style.color = '#ffffff';
+            } else {
+                nextBtn.innerText = 'Próximo 🡒';
+                nextBtn.style.backgroundColor = '#ffeb3b';
+                nextBtn.style.color = '#000000';
+            }
+        }
+
+        function abrirHQ() {
+            gameFrame.classList.remove('active');
+            gameFrame.src = '';
+
+            btnShowComic.classList.add('active');
+            btnShowGame.classList.remove('active');
+            updatePanels();
+        }
+
+        function abrirJogo() {
+            navControls.classList.remove('visible');
+            gameFrame.src = ARQUIVO_JOGO;
+            gameFrame.classList.add('active');
+
+            btnShowComic.classList.remove('active');
+            btnShowGame.classList.add('active');
+
+            gameFrame.onload = () => {
+                gameFrame.focus();
+            };
+        }
+
+        btnStartHQ.addEventListener('click', () => {
+            if (panels.length > 1) {
+                currentIndex = 1;
+                updatePanels();
+            } else {
+                abrirJogo();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < panels.length - 1) {
+                currentIndex++;
+                updatePanels();
+            } else {
+                abrirJogo();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updatePanels();
+            }
+        });
+
+        btnShowComic.addEventListener('click', abrirHQ);
+        btnShowGame.addEventListener('click', abrirJogo);
+
+        btnToggleSidebar.addEventListener('click', () => {
+            const collapsed = document.body.classList.toggle('sidebar-collapsed');
+            btnToggleSidebar.innerText = collapsed ? '▶' : '◀';
+            btnToggleSidebar.title = collapsed ? 'Expandir menu' : 'Retrair menu';
+        });
+
+        updatePanels();
+    </script>
+</body>
+</html>
